@@ -65,6 +65,7 @@ function cardHtml(p) {
           <h3>${esc(p.nombre)}</h3>
           <p class="card__meta">${esc(p.categoria)} · ${esc(p.herramienta)}</p>
           <p class="card__desc">${esc(p.descripcion)}</p>
+          ${p.nota ? `<p class="card__note">${esc(p.nota)}</p>` : ""}
           ${action}
         </div>
       </article>`;
@@ -264,7 +265,8 @@ function revealOnScroll(targets) {
 // Splits el's text into word/char spans, keeping inline children like <em>.
 // Words are inline-block so they never break mid-line. Screen readers get the
 // original text from a visually-hidden copy; the split spans are aria-hidden.
-function splitChars(el) {
+// byChar = false stops at words (far fewer elements, for long paragraphs).
+function splitChars(el, byChar = true) {
   const original = el.textContent;
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const textNodes = [];
@@ -281,7 +283,8 @@ function splitChars(el) {
       const word = document.createElement("span");
       word.className = "word";
       word.setAttribute("aria-hidden", "true");
-      word.innerHTML = [...part].map((c) => `<span class="char">${c}</span>`).join("");
+      if (byChar) word.innerHTML = [...part].map((c) => `<span class="char">${c}</span>`).join("");
+      else word.textContent = part;
       frag.append(word);
     });
     node.replaceWith(frag);
@@ -291,11 +294,12 @@ function splitChars(el) {
   srText.className = "visually-hidden";
   srText.textContent = original;
   el.append(srText);
-  return el.querySelectorAll(".char");
+  return el.querySelectorAll(byChar ? ".char" : ".word");
 }
 
 // Letters fade-in: each char goes from blurred and faint to sharp, in cascade,
-// scrubbed with the scroll (reverses when scrolling back up).
+// scrubbed with the scroll (reverses when scrolling back up). Only for short
+// titles: blur is expensive, and per char it made long paragraphs stutter.
 function lettersFadeIn(targets) {
   if (reduceMotion || !window.gsap || !window.ScrollTrigger) return;
   gsap.utils.toArray(targets).forEach((el) => {
@@ -304,6 +308,22 @@ function lettersFadeIn(targets) {
       { opacity: 0.15, filter: "blur(8px)" },
       {
         opacity: 1, filter: "blur(0px)", ease: "none", stagger: 0.05,
+        scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
+      }
+    );
+  });
+}
+
+// Words fade-in for paragraphs: same scrubbed cascade, but per word and with
+// only opacity + a small rise (cheap to animate, no blur).
+function wordsFadeIn(targets) {
+  if (reduceMotion || !window.gsap || !window.ScrollTrigger) return;
+  gsap.utils.toArray(targets).forEach((el) => {
+    gsap.fromTo(
+      splitChars(el, false),
+      { opacity: 0.15, y: 10 },
+      {
+        opacity: 1, y: 0, ease: "none", stagger: 0.05,
         scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 55%", scrub: true },
       }
     );
@@ -566,7 +586,8 @@ async function boot() {
 
   if (!reduceMotion && window.gsap && window.ScrollTrigger) {
     revealOnScroll([".panels__row", ".about__media", ".filters", ".contact p"]);
-    lettersFadeIn(".about h2, .about p, .projects h2");
+    lettersFadeIn(".about h2, .projects h2");
+    wordsFadeIn(".about p");
     setupHorizontalScroll();
     ScrollTrigger.create({
       trigger: "#contact", start: "top 70%", once: true,

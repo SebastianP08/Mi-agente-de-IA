@@ -122,8 +122,9 @@ body.is-locked { overflow: hidden; }
 .about em { font-family: Georgia, "Times New Roman", serif; font-style: italic; color: var(--text); text-transform: none; }
 
 /* Letters fade-in: script.js splits text into these spans */
+/* No will-change here: on hundreds of spans it creates one layer each, which
+   costs more memory than it saves. */
 .word, .char { display: inline-block; }
-.char { will-change: opacity, filter; }
 .about p { color: var(--muted); font-size: 1.1rem; margin-bottom: 1rem; max-width: 55ch; }
 .about__media { aspect-ratio: 4 / 5; border-radius: 6px; background: linear-gradient(160deg, hsl(200 55% 32%), hsl(260 45% 12%)); }
 /* Profile photo: its pure-black background fades into the page instead of
@@ -220,6 +221,12 @@ body.is-locked { overflow: hidden; }
 .card__meta { color: var(--accent) !important; }
 .card__desc {
   display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* Optional "nota" in mis-proyectos.json: a short disclaimer that must stay
+   fully visible (not cut by the description's 4-line clamp). */
+.card__note {
+  font-size: 0.78rem !important; font-style: italic;
+  border-left: 2px solid var(--accent); padding-left: 0.6rem;
 }
 .badge {
   align-self: flex-start; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;

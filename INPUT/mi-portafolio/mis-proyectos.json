@@ -55,7 +55,6 @@
   },
   {
     "id": 5,
-    "destacado": true,
     "nombre": "Animación de una Pelota 3D",
     "categoria": "Animación 3D",
     "herramienta": "Blender",
@@ -94,14 +93,17 @@
   },
   {
     "id": 8,
-    "nombre": "Documento GDD",
-    "categoria": "Documento de Diseño",
-    "herramienta": "Figma y Word",
-    "imagen": "img/GDD.png",
-    "descripcion": "GDD (Game Design Document) para un videojuego en desarrollo, con el objetivo de definir un MVP. El concepto se trabajó paso a paso en Figma y luego se redactó en Word, exportado finalmente a PDF.",
-    "enProceso": true,
-    "enlace": "https://docs.google.com/document/d/18DPJSW0Ffx5YKwzCsVJE7skcESSO3qReEeVpR250S7Y/edit?usp=sharing",
+    "destacado": true,
+    "nombre": "Ascent Zero (MVP)",
+    "categoria": "Videojuego",
+    "herramienta": "Web",
+    "imagen": "img/ascent-zero.webp",
+    "posicionPanel": "6% 50%",
+    "descripcion": "Videojuego hecho en equipo de seis, donde estuve a cargo de la narrativa y las mecánicas. Lo publicado es un MVP que muestra el concepto.",
+    "nota": "Hecho con apoyo de IA para mostrar el concepto. Si el proyecto continúa, todo lo hecho con IA se rehará a mano y se pulirá.",
+    "enProceso": false,
+    "enlace": "https://ju4nf3.github.io/Ascent_Zero/",
     "horasInvertidas": 6,
-    "etapas": ["Lluvia de ideas", "Boceto en Figma", "Redacción en Word", "Exportación a PDF"]
+    "etapas": ["Lluvia de ideas", "GDD en Figma y Word", "Desarrollo del MVP", "Publicación web"]
   }
 ]
