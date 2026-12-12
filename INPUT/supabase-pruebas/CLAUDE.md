@@ -67,7 +67,7 @@ El profe da fragmentos pensados para una plantilla genérica. Antes de aplicarlo
 En SQL: usar `create or replace` / `drop … if exists` para que el script se pueda repetir, **salvo** que el profe diga que el error es a propósito (ej. "policy already exists"): en ese caso dejar el original y avisar.
 
 ## Pendiente
-- **Seguridad:** correr `sql/admin_products.sql` (quita la política `agregar`, que dejaba a cualquiera volverse admin, y deja permisos mínimos). Después el registro de admin en `admin.html` deja de funcionar a propósito: los admins se crean a mano desde el SQL Editor.
+- ✅ **Seguridad (2026-12-12):** `sql/admin_products.sql` ya se corrió. Sin política `agregar`; permisos verificados (`admin_practica`: authenticated SELECT; `productos_practica`: anon SELECT, authenticated SELECT/INSERT/UPDATE/DELETE). Admins: `admin@gmail.com` y `admin1@gmail.com`. El registro de admin en `admin.html` ya no funciona a propósito: los admins se crean a mano desde el SQL Editor.
 - Carrito en Supabase: pasos 1–8 hechos en `js/catalogo.js`. Arranque: `galeria.js` hace `const productosListos = cargarProductos(); cargarCarritoDesdeBD();`; `cliente.js` solo declara `productosListos` y deja que `mostrarEstadoSesion()` cargue o vacíe el carrito (paso 8). No llamar `cargarCarritoDesdeBD()` dos veces en la misma página. Sin sesión, `galeria.html` conserva el carrito de `localStorage` (modo demostración); `cliente.html` lo vacía. Falta: el botón + de `cambiarCantidad` solo cambia lo local.
 - Pasos 6 y 7 hechos: el checkout vive en el panel del carrito (`#btn-checkout` + `#form-checkout`) y confirma con `rpc('confirmar_pedido', …)`; el total se lee de `pedidos_con_total`. Decidir qué hacer con `pago.html` / `pago.js` (quedaron sin uso).
 - Admin: vistas "Pedidos" (Supabase, cambio de estado con botones según las transiciones válidas), "Mis clientes" y "Finanzas" (KPIs, pedidos por estado, top 5 productos) hechas en `admin.html`/`js/admin.js`; ya no usa `pedidosLocal.js`.
@@ -80,6 +80,13 @@ En SQL: usar `create or replace` / `drop … if exists` para que el script se pu
 
 ## Plan: fusión con Jaziz
 La idea es traer aquí todo el frontend de **Jaziz** (https://github.com/SebastianP08/Jaziz) y unirlo con el Supabase que ya está creado en este proyecto.
+
+**Decisiones (2026-12-12):**
+- La fusión se hace **en el repo de Jaziz**, rama `tienda-supabase` (copia local al día: `C:\Users\Sebastian PC\Documents\GitHub\Jaziz`; la de OneDrive es una rama vieja). `main` es lo publicado y no se toca hasta que el flujo funcione.
+- **WhatsApp es el canal de pago principal** (Wompi queda para después): carrito en Supabase → `confirmar_pedido` → se abre WhatsApp con número de pedido, productos, total y enlace a `pedido.html?id=N`. `pago.html` / `pago.js` se quitan.
+- Los `sql/` y `current_schema.json` se quedan **solo aquí** (no se publican en el sitio de Jaziz).
+- Productos: se pasan los 17 de `datos/productos.js` de Jaziz a `productos_practica` con un SQL generado; precio provisional **40000** y **1 unidad** cada uno (luego un `.md` con los precios reales).
+- Los datos de prueba (pedidos, clientes, productos, cuentas no admin) se borran con un SQL **al final**, antes de unir la rama a `main`.
 
 - **Quitar la lógica local de Jaziz:** Jaziz tiene su propio carrito en local (localStorage). Esa lógica se elimina y se reemplaza por la de este proyecto (`js/catalogo.js`: carrito en `pedidos` / `detalles_pedidos`, `confirmar_pedido`, `pedidos_con_total`). No mantener dos carritos.
 - **Páginas:** algunas páginas de Jaziz se pueden quitar y quedarse con las que se hicieron aquí: galería, cliente, pago, pedido (seguimiento y "Mis pedidos") y admin. Del diseño de Jaziz se toma lo visual (paleta, tipografía, header, secciones), no la lógica.
